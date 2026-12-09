@@ -202,7 +202,7 @@ window.ULOHY = {
         "Dopočítej, kolik čtyřčlenných družstev bylo.",
         "Napiš do zlomku (část/celek) a zkrať."
       ],
-      "result": "V 9.55.",
+      "result": "Ve čtyřčlenných štafetách běžely 3/5 soutěžících (36 z 60).",
       "testCode": "M9PCD26C0T03",
       "sourceUrl": "https://prijimacky.cermat.gov.cz/files/files/M9C_2026_TS.pdf",
       "image": "obrazky/fc0d80c40e0a10aa0ed23e987ec5696f361aaf8de4aca2d97d4637e17424aa09.png",
@@ -230,7 +230,7 @@ window.ULOHY = {
         "Zjisti délku nejdelší hrany bílého hranolu. Je o polovinu delší než hrana šedé krychle. K délce hrany krychle tedy přičti její polovinu.",
         "Vypočítej objem velkého hranolu. Sečti délky obou částí podél hrany AB. Objem získáš vynásobením délky AB, šířky BC a výšky AE."
       ],
-      "result": "Délka hrany krychle je 3 cm a objem celého hranolu je 67,5 cm2.",
+      "result": "Délka hrany krychle je 3 cm a objem celého hranolu je 67,5 cm³.",
       "testCode": "M9PCD26C0T03",
       "sourceUrl": "https://prijimacky.cermat.gov.cz/files/files/M9C_2026_TS.pdf",
       "image": "obrazky/50c12b3fd91859eba3ba0e21f14332d96e6e2bc3ef9b69d3e581839c873139b0.png",

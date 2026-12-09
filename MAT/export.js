@@ -52,7 +52,7 @@ async function exportTasks(published, drafts) {
   for (const [date, rows] of Object.entries({...published, ...drafts})) {
     data[date] = [];
     for (const row of rows) {
-      const copy = {...row, testCode: row.testCode ?? ''};
+      const copy = {...row};
       if (copy.image?.startsWith('data:')) {
         const source = copy.image;
         if (!converted.has(source)) {

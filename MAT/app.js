@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const fmt=(key,opts)=>new Date(key+'T12:00:00Z').toLocaleDateString('cs-CZ',{timeZone:'UTC',...opts});
 const keyOf=d=>d.toISOString().slice(0,10);
-let selected=today(), month=selected.slice(0,7);
+let selected=today(), month=selected.slice(0,7), followingToday=true, lastDay=selected;
 const examDay='2027-04-12';
 function countdownMessage(day){
  const days=(Date.parse(examDay)-Date.parse(day))/86400000;
@@ -15,8 +15,15 @@ function countdown(){
  return '<a class="exam-countdown" href="#prijimacky"><b data-countdown>'+countdownMessage(today())+'</b><span>12. dubna 2027 · Zobrazit v kalendáři →</span></a>';
 }
 function refreshCountdown(){
+ const day=today();
+ if(day!==lastDay && followingToday && document.querySelector('[data-day]')){
+  selected=day;
+  month=day.slice(0,7);
+  calendar();
+ }
+ lastDay=day;
  const el=document.querySelector('[data-countdown]');
- if(el)el.textContent=countdownMessage(today());
+ if(el)el.textContent=countdownMessage(day);
 }
 setInterval(refreshCountdown,30000);
 document.addEventListener('visibilitychange',refreshCountdown);
@@ -32,16 +39,18 @@ function isFreeWeekend(date) {
  const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
  return weekday === 6 || weekday === 0;
 }
-function calendar(){
+function calendar(focus){
+ const currentDay=today();
  let start=new Date(month+'-01T12:00:00Z'), end=new Date(start);end.setUTCMonth(end.getUTCMonth()+1,0);
  let cells=['Po','Út','St','Čt','Pá','So','Ne'].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat((start.getUTCDay()+6)%7);
- for(let i=1;i<=end.getUTCDate();i++){const k=month+'-'+String(i).padStart(2,'0');const free=isFreeWeekend(k);cells+='<button data-day="'+k+'" '+((k===examDay || (data[k]&&k<=today()))&&!free?'':'disabled')+' class="'+(free?'free-weekend ':'')+(k===examDay?'exam-day ':'')+(k===selected?'selected ':'')+(k===today()?'today':'')+'" aria-label="'+fmt(k,{dateStyle:'long'})+(free?' – víkend bez úloh':k===examDay?' – přijímací zkoušky':'')+'">'+i+(k===examDay?'<sup aria-hidden="true">★</sup>':'')+'</button>'}
- const tasks=!isFreeWeekend(selected) && selected<=today()?data[selected]:null;
+ for(let i=1;i<=end.getUTCDate();i++){const k=month+'-'+String(i).padStart(2,'0');const free=isFreeWeekend(k);cells+='<button data-day="'+k+'" '+((k===examDay || (data[k]&&k<=currentDay))&&!free?'':'disabled')+' class="'+(free?'free-weekend ':'')+(k===examDay?'exam-day ':'')+(k===selected?'selected ':'')+(k===currentDay?'today':'')+'"'+(k===currentDay?' aria-current="date"':'')+' aria-label="'+fmt(k,{dateStyle:'long'})+(free?' – víkend bez úloh':k===examDay?' – přijímací zkoušky':'')+'">'+i+(k===examDay?'<sup aria-hidden="true">★</sup>':'')+'</button>'}
+ const tasks=!isFreeWeekend(selected) && selected<=currentDay?data[selected]:null;
  main.innerHTML='<h1>Kalendář úloh</h1>'+countdown()+'<div class="layout"><aside class="panel"><div class="row"><button id="prev" aria-label="Předchozí měsíc">‹</button><b>'+fmt(month+'-01',{month:'long',year:'numeric'})+'</b><button id="next" aria-label="Další měsíc">›</button></div><div class="week">'+cells+'</div><p class="muted">Zeleně jsou označené dny s úlohami.'+((month==='2026-12'||month==='2027-01')?' Červeně jsou víkendy bez úloh.':'')+'</p>'+(month===examDay.slice(0,7)?'<p class="exam-legend">★ 12. dubna · Přijímací zkoušky</p>':'')+'<button id="reset">Dnes</button></aside><section><h2 style="margin-top:0">'+fmt(selected,{weekday:'long',day:'numeric',month:'long'})+'</h2>'+(selected===examDay?'<p class="exam-legend">★ První termín přijímacích zkoušek</p>':'')+(tasks?tasks.map((q,i)=>'<article class="problem"><small>Úloha '+(i+1)+' ze 3</small><h3>'+esc(q.text)+'</h3>'+(q.image?'<img class="task-picture" src="'+esc(q.image)+'" alt="'+esc(q.imageAlt||'Obrázek k úloze '+(i+1))+'">':'')+sourceNote(q)+'<div class="actions"><button data-hint>Nápověda</button><button data-result aria-expanded="false">Výsledek</button></div><div class="hint" aria-live="polite"></div><div class="answer" hidden><strong>Výsledek</strong> · '+esc(q.result)+'</div></article>').join(''):'<p class="panel">'+(isFreeWeekend(selected)?'Víkendové volno – dnes jsou úlohy vynechané.':'Na tento den zatím nejsou dostupné úlohy.')+'</p>')+'</section></div>';
- for(const [id,n] of [['prev',-1],['next',1]])document.getElementById(id).onclick=()=>{start.setUTCMonth(start.getUTCMonth()+n);month=keyOf(start).slice(0,7);calendar()};
- document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=b.dataset.day;calendar()});
- document.querySelector('#reset').onclick=()=>{selected=today();month=selected.slice(0,7);calendar()};
+ for(const [id,n] of [['prev',-1],['next',1]])document.getElementById(id).onclick=()=>{followingToday=false;start.setUTCMonth(start.getUTCMonth()+n);month=keyOf(start).slice(0,7);calendar('#'+id)};
+ document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{followingToday=false;selected=b.dataset.day;calendar('[data-day="'+selected+'"]')});
+ document.querySelector('#reset').onclick=()=>{followingToday=true;selected=today();month=selected.slice(0,7);calendar('#reset')};
  document.querySelectorAll('article').forEach((a,i)=>{const q=tasks[i],steps=['Metoda · '+q.method,...q.steps];let j=0;const b=a.querySelector('[data-hint]');b.onclick=()=>{let p=document.createElement('p');p.textContent=(j?'Krok '+j+' · ':'')+steps[j++];a.querySelector('.hint').append(p);b.textContent=j===steps.length?'Všechny kroky zobrazeny':'Další krok';b.disabled=j===steps.length};const r=a.querySelector('[data-result]'),answer=a.querySelector('.answer');r.onclick=()=>{answer.hidden=!answer.hidden;r.setAttribute('aria-expanded',!answer.hidden);r.textContent=answer.hidden?'Výsledek':'Skrýt výsledek'}});
+ if(focus)main.querySelector(focus)?.focus();
 }
 const topics=['Převody jednotek','Vzorce','Procenta'];
 const unitGroups={
@@ -110,6 +119,21 @@ function unitPathGraphic(category,from,to){
  }));
  return '<section class="path-panel"><h2>Přehled převodů · '+category+'</h2><div class="map-scroll" tabindex="0" aria-label="Přehled jednotek od největší po nejmenší"><div class="scale-grid" style="--slots:'+count+'">'+cells.join('')+'</div></div></section>';
 }
+function decimalRatio(value){
+ const number=value.trim().replace(/−/g,'-').replace(/\s+/g,' ')
+  .replace(/^([+-]?\d{1,3}(?: \d{3})+)(?=[,.]|$)/,group=>group.replace(/ /g,''));
+ if(!/^[+-]?(?:\d+(?:[,.]\d*)?|[,.]\d+)$/.test(number))return null;
+ const [whole,fraction='']=number.replace(/^[+-]/,'').split(/[,.]/);
+ return [(number.startsWith('-')?-1n:1n)*BigInt(whole+fraction),10n**BigInt(fraction.length)];
+}
+function checkConversion(value,expected){
+ const parts=value.split('/');
+ if(parts.length>2)return null;
+ const numerator=decimalRatio(parts[0]),denominator=decimalRatio(parts[1]??'1');
+ if(!numerator||!denominator||denominator[0]===0n)return null;
+ const [target,scale]=decimalRatio(String(expected));
+ return numerator[0]*denominator[1]*scale===target*denominator[0]*numerator[1];
+}
 function conversion(question,index,mode,onAnswer,onNext){
  const {category,pair,base,reverse}=question;
  const [large,small,factor]=pair;
@@ -123,8 +147,7 @@ function conversion(question,index,mode,onAnswer,onNext){
  const controls=typed?'<button id="check">Zkontrolovat</button>':'<div class="actions">'+numbers.map(v=>'<button type="button" data-choice="'+v+'">'+formatNumber(v)+' '+timeName(to,v)+'</button>').join('')+'</div>';
  main.innerHTML='<h1>Převody jednotek</h1>'+unitPathGraphic(category,from,to)+'<section class="problem conversion-card" style="--art:url(grafika/'+unitArtwork[category]+'.png)"><small>'+category+' · Otázka '+(index+1)+' z 5</small><form id="conversion"><p>'+(typed?'Doplň číslo.':'Vyber správný výsledek.')+'</p><div class="equation"><span>'+formatNumber(given)+' '+sourceLabel+' =</span><span class="quantity">'+field+' '+answerLabel+'</span></div>'+controls+'</form><p id="feedback" aria-live="polite"></p><button id="continue" hidden>'+(index===4?'Vyhodnotit':'Další otázka →')+'</button></section>';
  const next=document.querySelector('#continue'),feedback=document.querySelector('#feedback');
- function finish(value){
-  const ok=value===expected;
+ function finish(ok){
   onAnswer(ok);
   feedback.textContent=(ok?'Správně! ':'Správný převod je ')+formatNumber(given)+' '+sourceLabel+' = '+formatNumber(expected)+' '+answerLabel+'.';
   next.hidden=false;
@@ -135,11 +158,11 @@ function conversion(question,index,mode,onAnswer,onNext){
   document.querySelector('#conversion').onsubmit=e=>{
    e.preventDefault();
    if(input.disabled)return;
-   const value=input.value.trim().replace(/\s/g,'').replace(',','.');
-   if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)){feedback.textContent='Do políčka napiš číslo.';input.focus();return}
+   const ok=checkConversion(input.value,expected);
+   if(ok===null){feedback.textContent='Do políčka napiš číslo.';input.focus();return}
    input.disabled=true;
    document.querySelector('#check').hidden=true;
-   finish(Number(value));
+   finish(ok);
   };
  }else{
   const buttons=document.querySelectorAll('[data-choice]');
@@ -150,7 +173,7 @@ function conversion(question,index,mode,onAnswer,onNext){
     if(Number(option.dataset.choice)===expected)option.classList.add('correct');
     else if(option===b)option.classList.add('wrong');
    });
-   finish(Number(b.dataset.choice));
+   finish(Number(b.dataset.choice)===expected);
   });
  }
  next.onclick=onNext;
@@ -218,9 +241,15 @@ function quiz(t,group=null,mode=null){
  if(t===0){conversion(q,index,mode,ok=>{if(ok)score++},()=>{index++;show()});return}
  const {title,options}=q;
  main.innerHTML='<h1>'+topics[t]+'</h1><section class="problem"><small>Otázka '+(index+1)+' z 5</small><h3>'+title+'</h3><div class="choices">'+shuffle(options).map(v=>'<button>'+v+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><button id="continue" hidden>'+(index===4?'Vyhodnotit':'Další otázka →')+'</button></section>';
- const btns=[...document.querySelectorAll('.choices button')];btns.forEach(b=>b.onclick=()=>{const ok=b.textContent===options[0];if(ok)score++;btns.forEach(c=>{c.disabled=true;if(c.textContent===options[0])c.classList.add('correct')});if(!ok)b.classList.add('wrong');document.querySelector('#feedback').textContent=ok?'Správně!':'Správná odpověď je '+options[0]+'.';document.querySelector('#continue').hidden=false});document.querySelector('#continue').onclick=()=>{index++;show()}}
+ const btns=[...document.querySelectorAll('.choices button')],next=document.querySelector('#continue');
+ btns.forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.textContent===options[0];if(ok)score++;btns.forEach(c=>{c.disabled=true;if(c.textContent===options[0])c.classList.add('correct')});if(!ok)b.classList.add('wrong');document.querySelector('#feedback').textContent=ok?'Správně!':'Správná odpověď je '+options[0]+'.';next.hidden=false;next.focus()});
+ next.onclick=()=>{index++;show();main.querySelector('.choices button, #again')?.focus()}}
  show()}
-function route(){let h=location.hash.slice(1)||'uvod';if(h==='prijimacky'){selected=examDay;month=examDay.slice(0,7);h='kalendar'}if(h==='dnes'){selected=today();month=selected.slice(0,7);h='kalendar'}document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+h));if(h==='kalendar')calendar();else if(h==='kvizy')quizMenu();else if(h==='hry')gamesMenu();else home();window.scrollTo(0,0)}
+function route(){let h=location.hash.slice(1)||'uvod';if(h==='prijimacky'){followingToday=false;selected=examDay;month=examDay.slice(0,7);h='kalendar'}if(h==='dnes'){followingToday=true;h='kalendar'}document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+h));if(h==='kalendar'){if(followingToday){selected=today();month=selected.slice(0,7)}calendar()}else if(h==='kvizy')quizMenu();else if(h==='hry')gamesMenu();else home();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 
-document.addEventListener('click',e=>{if(location.hash==='#prijimacky' && e.target.closest('.exam-countdown'))route()});
+document.addEventListener('click',e=>{
+ if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const link=e.target.closest?.('header nav a, .exam-countdown');
+ if(link?.hash===location.hash)route();
+});
