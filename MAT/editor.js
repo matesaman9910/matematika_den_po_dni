@@ -1,6 +1,13 @@
 const day=document.querySelector('#day'),form=document.querySelector('#form'),statusLine=document.querySelector('#status'),storageKey='matematika-koncepty-v1';
 let drafts={},dirty=false,current='';
-try{drafts=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{statusLine.textContent='Koncepty v tomto prohlížeči nelze načíst.'}
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)??'{}');
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))throw new Error();
+ drafts=Object.fromEntries(Object.entries(saved).filter(([date,rows])=>
+  /^\d{4}-\d{2}-\d{2}$/.test(date)&&Array.isArray(rows)&&rows.length===3&&
+  rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row))));
+ if(Object.keys(drafts).length!==Object.keys(saved).length)throw new Error();
+}catch{statusLine.textContent='Některé koncepty v tomto prohlížeči nelze načíst.'}
 const labels={text:'Zadání',method:'Metoda řešení',steps:'Kroky nápovědy (každý na vlastní řádek)',result:'Výsledek'};
 const sourceLabels={source:'Zdroj úlohy (nepovinný)',testCode:'Citace (číslo testu)',sourceUrl:'Odkaz na původní zadání (nepovinný)'};
 const allLabels={...labels,...sourceLabels};

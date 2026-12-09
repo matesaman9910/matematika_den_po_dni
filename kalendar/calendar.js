@@ -9,16 +9,12 @@ let tasks = {};
 let currentDate;
 let currentStep = 0;
 let storage;
+let lastSubmission;
 function readLocal(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
 }
-function dateISO(date) { return date.toISOString().slice(0,10); }
-function openingDate(day) {
-  const date = new Date(day + 'T00:00:00Z');
-  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() || 7));
-  return dateISO(date);
-}
+const {openingDate,isCorrect} = exerciseData;
 function today() { return prague.format(new Date()); }
 function canOpen(day) { return openingDate(day) <= today(); }
 function displayDate(day) { return dateText.format(new Date(day + 'T00:00:00Z')); }
@@ -32,14 +28,37 @@ function progressKey(day) {
 function loadState() {
   const oldDone = readLocal(legacyKey, []);
   const oldDrafts = readLocal(legacyKey + '-drafts', {});
+  const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const current = record(readLocal(stateKey, {}));
+  const count = value => Number.isInteger(value) && value >= 0;
+  const drafts = value => Object.fromEntries(Object.entries(record(value)).filter(([,draft]) => Array.isArray(draft))
+    .map(([day,draft]) => [day,draft.map(answer => typeof answer === 'string' ? answer : typeof answer === 'number' ? String(answer) : '')]));
   return {
-    drafts: Object.fromEntries(Object.entries(oldDrafts).map(([day,value]) => ['2026-11-' + day,value])),
-    completed: Object.fromEntries(oldDone.map(day => ['2026-11-' + day,true])),
-    ...readLocal(stateKey, {})
+    ...current,
+    drafts: {...Object.fromEntries(Object.entries(drafts(oldDrafts)).map(([day,value]) => ['2026-11-' + day.padStart(2,'0'),value])),
+      ...drafts(current.drafts)},
+    completed: {...Object.fromEntries((Array.isArray(oldDone) ? oldDone : []).filter(day => /^\d{1,2}$/.test(day))
+      .map(day => ['2026-11-' + String(day).padStart(2,'0'),true])),
+      ...Object.fromEntries(Object.entries(record(current.completed)).filter(([,value]) => typeof value === 'boolean'))},
+    steps: Object.fromEntries(Object.entries(record(current.steps)).filter(([,value]) => count(value))),
+    attempts: Object.fromEntries(Object.entries(record(current.attempts)).filter(([,attempt]) =>
+      attempt && typeof attempt === 'object' && !Array.isArray(attempt)).map(([day,attempt]) => [day,{
+        ...attempt, errors:count(attempt.errors) ? attempt.errors : 0,
+        best:count(attempt.best) ? attempt.best : undefined, retrying:attempt.retrying === true
+      }]))
   };
 }
-function saveState() {
-  try { localStorage.setItem(stateKey, JSON.stringify(storage)); }
+function saveState(key, ...sections) {
+  try {
+    const updated = loadState();
+    const best = Math.min(updated.attempts[key]?.best ?? Infinity,storage.attempts[key]?.best ?? Infinity);
+    for (const section of sections) {
+      updated[section][key] = storage[section][key];
+    }
+    if (Number.isFinite(best)) (updated.attempts[key] ??= {errors:0}).best = best;
+    localStorage.setItem(stateKey, JSON.stringify(updated));
+    storage = updated;
+  }
   catch { $('storageNote').textContent = 'V tomto prohlížeči se odpovědi a pokrok nemusí uložit.'; }
 }
 function restoreShortenedMonday() {
@@ -62,7 +81,7 @@ function restoreShortenedMonday() {
   storage.steps ??= {};
   storage.steps[key] = restored;
   if (restored === retained.length) storage.completed[key] = true;
-  saveState();
+  saveState(key, 'drafts', 'steps', ...(storage.completed[key] ? ['completed'] : []));
 }
 function render() {
   const month = $('monthSelect').value;
@@ -160,8 +179,9 @@ function showFlashcards(cards = []) {
 }
 const cityForDay={"2026-11-16": "rome", "2026-11-17": "rome", "2026-11-18": "rome", "2026-11-19": "rome", "2026-11-20": "rome", "2026-11-23": "paris", "2026-11-24": "paris", "2026-11-25": "paris", "2026-11-26": "paris", "2026-11-27": "paris", "2026-11-30": "athens", "2026-12-01": "athens", "2026-12-02": "athens", "2026-12-03": "athens", "2026-12-04": "athens"};
 function openDay(day) {
-  if (!canOpen(day)) return;
+  if (!tasks[day] || !canOpen(day) || $('work').open) return;
   currentDate = day;
+  lastSubmission = undefined;
   const city=cityForDay[day], link=$('atlasDay');
   link.hidden=!city;
   if(city){link.href='../atlas/index.html#'+city;link.textContent='Procvičit na mapě · '+({rome:'Řím',paris:'Paříž',athens:'Athény'})[city]}
@@ -212,9 +232,10 @@ function showIncorrectCount() {
   counter.hidden = false;
 }
 function addIncorrect(count) {
-  attemptFor(progressKey(currentDate)).errors += count;
+  const key = progressKey(currentDate);
+  attemptFor(key).errors += count;
   showIncorrectCount();
-  saveState();
+  saveState(key, 'drafts', 'attempts');
 }
 function finishQuiz(task) {
   const key = progressKey(currentDate);
@@ -222,7 +243,7 @@ function finishQuiz(task) {
   attempt.best = Math.min(attempt.best ?? attempt.errors, attempt.errors);
   attempt.retrying = false;
   storage.completed[key] = true;
-  saveState();
+  saveState(key, 'drafts', 'completed', 'attempts');
   showCompletedQuiz(task);
   $('questionProgress').focus();
   render();
@@ -236,9 +257,10 @@ $('retryQuiz').onclick = () => {
   storage.steps[key] = 0;
   storage.drafts[key] = [];
   currentStep = 0;
+  lastSubmission = undefined;
   $('feedback').textContent = '';
   $('feedback').classList.remove('success');
-  saveState();
+  saveState(key, 'drafts', 'steps', 'attempts');
   renderQuestions(tasks[currentDate]);
   $('questions').querySelector('input')?.focus();
 };
@@ -433,24 +455,6 @@ function answers() {
   }
   return task.questions.map(read);
 }
-function normalize(value) {
-  const text = String(value).trim().toLocaleLowerCase('cs').replace(/\s+/g,' ');
-  const number = text.replace(/^x\s*=\s*/,'').replace('−','-').replace(',','.');
-  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(number) ? String(Number(number)) : text;
-}
-function isCorrect(question,value) {
-  if (question.type === 'choice') return value === String(question.correct);
-  if (question.grid) {
-    const {total} = gridShape(question);
-    const selected = new Set((value || '').split(',').filter(cell => /^\d{1,2}$/.test(cell) && Number(cell) < total));
-    return question.answers.some(answer => Number(answer) === selected.size);
-  }
-  if (question.parts) {
-    const actual = (value || '').split('|').map(normalize).join('|');
-    return question.answers.some(answer => String(answer).split('|').map(normalize).join('|') === actual);
-  }
-  return question.answers.some(answer => normalize(answer) === normalize(value ?? ''));
-}
 function checkStep(task, values) {
   const key = progressKey(currentDate);
   const match = isCorrect(task.questions[currentStep], values[currentStep]);
@@ -472,18 +476,23 @@ function checkStep(task, values) {
     $('feedback').textContent = '✓ Správně!';
     $('questionProgress').focus();
   }
-  saveState();
+  saveState(key, 'drafts', 'steps');
 }
 $('questions').addEventListener('input', () => {
-  storage.drafts[progressKey(currentDate)] = answers();
-  saveState();
+  const key = progressKey(currentDate);
+  storage.drafts[key] = answers();
+  saveState(key, 'drafts');
 });
 $('exerciseForm').onsubmit = event => {
   event.preventDefault();
+  if (!$('work').open || $('check').hidden) return;
   const values = answers();
   const task = tasks[currentDate];
+  const submission = JSON.stringify([currentStep,values]);
+  if (submission === lastSubmission) return;
+  lastSubmission = submission;
+  storage.drafts[progressKey(currentDate)] = values;
   if (task.mode === 'sequence') {
-    storage.drafts[progressKey(currentDate)] = values;
     checkStep(task, values);
     return;
   }
@@ -521,7 +530,9 @@ $('reportForm').onsubmit = event => {
   $('export').close();
   window.print();
 };
+let refreshRequest = 0;
 async function refresh() {
+  const request = ++refreshRequest;
   if (location.protocol === 'file:') {
     tasks = JSON.parse($('demoData').textContent);
     $('loadStatus').textContent = 'Zkušební úlohy. Zveřejněný kalendář načítá úlohy z webu.';
@@ -529,10 +540,13 @@ async function refresh() {
     try {
       const response = await fetch('./ulohy.json', {cache:'no-store'});
       if (!response.ok) throw new Error('Úlohy se nepodařilo načíst');
-      tasks = await response.json();
+      const bank = await response.json();
+      if (!exerciseData.validTasks(bank)) throw new Error('Neplatný formát úloh');
+      if (request !== refreshRequest || $('work').open || $('export').open) return;
+      tasks = bank;
       $('loadStatus').textContent = navigator.onLine ? '' : 'Zobrazuje se poslední uložená verze.';
     } catch {
-      $('loadStatus').textContent = 'Úlohy se nepodařilo načíst. Zkus se znovu připojit.';
+      if (request === refreshRequest) $('loadStatus').textContent = 'Úlohy se nepodařilo načíst. Zkus se znovu připojit.';
     }
   }
   restoreShortenedMonday();

@@ -30,7 +30,7 @@
 </style><main><nav class="site-nav" aria-label="Hlavní navigace"><a href="../index.html">Rozcestník</a><a href="../kalendar/index.html">Denní úlohy</a><a href="../atlas/index.html" aria-current="page">Cestovní atlas</a></nav><header><span>Matematické světy</span><div class="links"><a href="#svety" id="back" hidden>← Atlas</a></div></header>
 <section class="sheet" id="world"><div class="head"><div><h1>Ríšův cestovní atlas</h1><p id="hint"></p></div></div><div class="art atlas" id="atlas" role="group" aria-label="Mapa Evropy"></div><footer><span id="passport" class="pass"></span></footer></section>
 <section class="sheet" id="town" hidden><div class="head"><div><h1 id="name"></h1><p id="goal"></p><p id="context" style="max-width:75ch;font-size:.9rem"></p></div><span class="score" id="score"></span></div><div class="scroll"><div class="art city" id="map" role="group" aria-label="Trasa městem"><div class="fox" id="fox"><i></i></div></div></div><footer><span id="status" aria-live="polite"></span><button class="action" id="next"></button></footer></section></main>
-<dialog id="quiz" aria-labelledby="stageTitle"><div class="dialog-head"><h2 id="stageTitle"></h2><button class="close" id="closeQuiz">Zavřít</button></div><div id="questionArea"></div></dialog><script>
+<dialog id="quiz" aria-labelledby="stageTitle"><div class="dialog-head"><h2 id="stageTitle"></h2><button class="close" id="closeQuiz">Zavřít</button></div><div id="questionArea"></div></dialog><script src="../exercises.js?v=1"></script><script>
 const lessons = [
   {name:'Odmocniny',x:34,y:87.5,questions:[
     ['Kolik je √169?',['11','13','17'],1],
@@ -63,13 +63,29 @@ const cities={
 let pickOpen=false;
 const pickQuestions=[{"type": "text", "prompt": "Kolik mřížových bodů leží přísně uvnitř obdélníku?", "answers": ["6"], "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzAiIGhlaWdodD0iMTk0IiB2aWV3Qm94PSIwIDAgMjMwIDE5NCI+PHJlY3Qgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxOTQiIGZpbGw9IiNmZmY4ZTciLz48cGF0aCBkPSJNMTYgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNNDkgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNODIgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMTE1IDE0djE2NSIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE0OCAxNHYxNjUiIHN0cm9rZT0iI2M1YzRiNyIvPjxwYXRoIGQ9Ik0xODEgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMjE0IDE0djE2NSIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDE0aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDQ3aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDgwaDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDExM2gxOTgiIHN0cm9rZT0iI2M1YzRiNyIvPjxwYXRoIGQ9Ik0xNiAxNDZoMTk4IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMTYgMTc5aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBvbHlnb24gcG9pbnRzPSI0OSw0NyAxODEsNDcgMTgxLDE0NiA0OSwxNDYiIGZpbGw9IiNiOWRmY2YiIHN0cm9rZT0iIzIwNjg1MyIgc3Ryb2tlLXdpZHRoPSIzIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjgyIiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTgxIiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxODEiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTgxIiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxODEiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSI4MCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjE3OSIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PC9zdmc+", "imageAlt": "Obrazec ve čtvercové síti s vrcholy (1, 1), (5, 1), (5, 4), (1, 4)."}, {"type": "text", "prompt": "Kolik mřížových bodů leží na hranici trojúhelníku? Každý vrchol započítej jen jednou.", "answers": ["6"], "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzAiIGhlaWdodD0iMTk0IiB2aWV3Qm94PSIwIDAgMjMwIDE5NCI+PHJlY3Qgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxOTQiIGZpbGw9IiNmZmY4ZTciLz48cGF0aCBkPSJNMTYgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNNDkgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNODIgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMTE1IDE0djE2NSIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE0OCAxNHYxNjUiIHN0cm9rZT0iI2M1YzRiNyIvPjxwYXRoIGQ9Ik0xODEgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMjE0IDE0djE2NSIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDE0aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDQ3aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDgwaDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDExM2gxOTgiIHN0cm9rZT0iI2M1YzRiNyIvPjxwYXRoIGQ9Ik0xNiAxNDZoMTk4IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMTYgMTc5aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBvbHlnb24gcG9pbnRzPSI0OSw0NyAxODEsNDcgMTE1LDE0NiIgZmlsbD0iI2I5ZGZjZiIgc3Ryb2tlPSIjMjA2ODUzIiBzdHJva2Utd2lkdGg9IjMiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjQ3IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSIxNDYiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjgyIiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxODEiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTgxIiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxODEiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTgxIiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSIxNCIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjgwIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSIxMTMiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTc5IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48L3N2Zz4=", "imageAlt": "Obrazec ve čtvercové síti s vrcholy (1, 1), (5, 1), (3, 4)."}, {"type": "text", "prompt": "Každý čtvereček má obsah 1 cm². Spočítej vnitřní a hraniční body a použij Pickovu větu. Kolik cm² má tento pětiúhelník?", "answers": ["8"], "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMzAiIGhlaWdodD0iMTk0IiB2aWV3Qm94PSIwIDAgMjMwIDE5NCI+PHJlY3Qgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxOTQiIGZpbGw9IiNmZmY4ZTciLz48cGF0aCBkPSJNMTYgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNNDkgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNODIgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMTE1IDE0djE2NSIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE0OCAxNHYxNjUiIHN0cm9rZT0iI2M1YzRiNyIvPjxwYXRoIGQ9Ik0xODEgMTR2MTY1IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMjE0IDE0djE2NSIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDE0aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDQ3aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDgwaDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBhdGggZD0iTTE2IDExM2gxOTgiIHN0cm9rZT0iI2M1YzRiNyIvPjxwYXRoIGQ9Ik0xNiAxNDZoMTk4IiBzdHJva2U9IiNjNWM0YjciLz48cGF0aCBkPSJNMTYgMTc5aDE5OCIgc3Ryb2tlPSIjYzVjNGI3Ii8+PHBvbHlnb24gcG9pbnRzPSI0OSw4MCAxMTUsNDcgMTgxLDgwIDE0OCwxNDYgODIsMTQ2IiBmaWxsPSIjYjlkZmNmIiBzdHJva2U9IiMyMDY4NTMiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjQ5IiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjgyIiBjeT0iMTQiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjgyIiBjeT0iNDciIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjgyIiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjgyIiBjeT0iMTEzIiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjE0NiIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iODIiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxMTUiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE0OCIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTQ4IiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxODEiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTgxIiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjE4MSIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMTgxIiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIxODEiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjE0IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSI0NyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iODAiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjxjaXJjbGUgY3g9IjIxNCIgY3k9IjExMyIgcj0iMi41IiBmaWxsPSIjMjAyZTI4Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTQ2IiByPSIyLjUiIGZpbGw9IiMyMDJlMjgiLz48Y2lyY2xlIGN4PSIyMTQiIGN5PSIxNzkiIHI9IjIuNSIgZmlsbD0iIzIwMmUyOCIvPjwvc3ZnPg==", "imageAlt": "Obrazec ve čtvercové síti s vrcholy (1, 2), (3, 1), (5, 2), (4, 4), (2, 4)."}];
 const ids=Object.keys(cities),count=15,key='risuv-atlas-progress-v1';
-let state={scores:{},active:null};
-try{const val=JSON.parse(localStorage.getItem(key));if(val?.scores&&typeof val.scores==='object')state=val}catch{}
+const readProgress=name=>{try{return JSON.parse(localStorage.getItem(name))}catch{return null}};
+const record=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+const stars=value=>[0,1,2,3].includes(value)?value:null;
+const stored=record(readProgress(key));
+const state={...stored,scores:{...record(stored.scores)},active:stored.active??null,pickStars:stars(stored.pickStars)??0};
 for(const id of ids){
- let old=state.scores[id];if(!Array.isArray(old)){try{old=JSON.parse(localStorage.getItem('matematicke-svety-'+id+'-v1'))}catch{}}
- state.scores[id]=Array.from({length:count},(_,i)=>[0,1,2,3].includes(old?.[i])?old[i]:null);
+ const old=state.scores[id],legacy=Array.isArray(old)?null:readProgress('matematicke-svety-'+id+'-v1');
+ state.scores[id]=Array.from({length:count},(_,i)=>stars(old?.[i])??stars(legacy?.[i]));
 }
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
+function save(){
+ try{
+  const latest=record(readProgress(key));
+  for(const id of ids){
+   const previous=record(latest.scores)[id];
+   state.scores[id]=state.scores[id].map((score,i)=>{
+    const saved=stars(previous?.[i]);
+    return saved===null?score:Math.max(saved,score??0);
+   });
+  }
+  state.pickStars=Math.max(state.pickStars,stars(latest.pickStars)??0);
+  localStorage.setItem(key,JSON.stringify(state));
+ }catch{}
+}
 const frontier=id=>state.scores[id].findIndex(n=>!n);
 const finished=id=>frontier(id)<0;
 if(!ids.includes(state.active)||finished(state.active))state.active=null;
@@ -272,40 +288,26 @@ function enableGridPainting(grid) {
     if (event.detail > 0 && event.target.matches('input[type="checkbox"]')) event.preventDefault();
   });
 }
-function normalize(value) {
-  const text = String(value).trim().toLocaleLowerCase('cs').replace(/\s+/g,' ');
-  const number = text.replace(/^x\s*=\s*/,'').replace('−','-').replace(',','.');
-  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(number) ? String(Number(number)) : text;
-}
-function isCorrect(question,value) {
-  if (question.type === 'choice') return value === String(question.correct);
-  if (question.grid) {
-    const {total} = gridShape(question);
-    const selected = new Set((value || '').split(',').filter(cell => /^\d{1,2}$/.test(cell) && Number(cell) < total));
-    return question.answers.some(answer => Number(answer) === selected.size);
-  }
-  if (question.parts) {
-    const actual = (value || '').split('|').map(normalize).join('|');
-    return question.answers.some(answer => String(answer).split('|').map(normalize).join('|') === actual);
-  }
-  return question.answers.some(answer => normalize(answer) === normalize(value ?? ''));
-}
-
 function renderQuestion(){
  const item=questions[question];
  if(Array.isArray(item)){renderPracticeQuestion();return}
  const area=$('questionArea'),block=pickOpen?null:dailyBlock(city,stage),index=question;
- const date=pickOpen?'':new Date(block.day+'T12:00:00Z').toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'});
+ const date=pickOpen?'':new Date(block.day+'T00:00:00Z').toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric',timeZone:'UTC'});
  const lead=pickOpen?'<p>Ve Vídni se narodil matematik Georg Pick. Obsah jednoduchého mnohoúhelníku s vrcholy v bodech jednotkové sítě spočítal pomocí bodů uvnitř a na hranici.</p><p><strong>S = I + B/2 − 1</strong><br>I je počet vnitřních bodů a B počet bodů na hranici.</p><p>Úloha ': '<p>Denní úloha · '+date+' · ';
  area.innerHTML=lead+(index+1)+' ze 3</p>'+ (block?.table?TABLE_HTML:'')+'<form id="dailyForm"><div id="dailyFields"></div><button class="action" type="submit">'+(index===2?'Zjistit výsledek':'Další úloha')+'</button></form>';
  addDailyFields(item,index);
  $('dailyForm').onsubmit=event=>{
   event.preventDefault();
-  const fields=new FormData($('dailyForm')).getAll('answer-'+index);
+  if(event.currentTarget!==$('dailyForm')||!$('quiz').open)return;
+  const fields=new FormData(event.currentTarget).getAll('answer-'+index);
   const value=item.grid?fields.join(','):item.parts?fields.join('|'):fields[0]??'';
-  if(isCorrect(item,value))correct++;
+  if(exerciseData.isCorrect(item,value))correct++;
   question++;
-  if(question===3)showResult();else renderQuestion();
+  if(question===3)showResult();
+  else {
+   renderQuestion();
+   $('questionArea').querySelector('input, .option')?.focus();
+  }
  };
 }
 function addDailyFields(question,index){
@@ -437,7 +439,8 @@ function showResult(){
  if(pickOpen){
   state.pickStars=Math.max(state.pickStars||0,correct);save();drawAtlas();
   $('questionArea').innerHTML='<h3>'+'★'.repeat(correct)+'☆'.repeat(3-correct)+'</h3><p>Správně '+correct+' ze 3. Nejlepší výsledek ve Vídni: '+state.pickStars+' ze 3.</p><button class="action" id="again">Zkusit znovu</button> <button class="action" id="continueTrip">Zpět do atlasu</button>';
-  $('again').onclick=openPick;$('continueTrip').onclick=()=>$('quiz').close();return;
+  $('again').onclick=openPick;$('continueTrip').onclick=()=>$('quiz').close();
+  $(correct?'continueTrip':'again').focus();return;
  }
  const scores=state.scores[city];scores[stage]=Math.max(scores[stage]||0,correct);const done=finished(city);if(done)state.active=null;save();renderMap();
  const area=$('questionArea');area.innerHTML='<h3>'+'★'.repeat(correct)+'☆'.repeat(3-correct)+'</h3><p>Správně '+correct+' ze 3.</p><p id="resultText"></p><button class="action" id="again">Zkusit znovu</button> <button class="action" id="continueTrip"></button>';
@@ -453,6 +456,7 @@ async function initialize(){
    const response=await fetch('../kalendar/ulohy.json',{cache:'no-cache'});
    if(response.ok){
     const bank=await response.json();
+    if(!exerciseData.validTasks(bank))throw new Error('Neplatný formát úloh');
     for(const blocks of Object.values(dailySets))for(const block of blocks){
      const current=bank[block.day];
      if(Array.isArray(current?.questions)&&current.questions.length){

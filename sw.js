@@ -1,9 +1,11 @@
 const prefix = 'kalendar-rovnic:' + self.registration.scope + ':';
-const cacheName = prefix + 'v19';
-const assets = ['./', './index.html', './calendar.js?v=19', './ulohy.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const cacheName = prefix + 'landing-v1';
+const assets = ['./index.html', './kalendar/icon-192.png', './assets/fox.png'];
+const landing = new URL('./index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
+    assets.map(asset => new Request(new URL(asset, self.registration.scope),{cache:'reload'})))));
 });
 
 self.addEventListener('activate', event => {
@@ -17,22 +19,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
-  const path = new URL(request.url);
+  const {origin,pathname} = new URL(request.url);
   if (request.mode === 'navigate') {
-    if (![new URL('./', self.registration.scope).pathname, new URL('./index.html', self.registration.scope).pathname].includes(path.pathname)) return;
-    event.respondWith(fetch(request).catch(() => caches.open(cacheName).then(cache => cache.match('./index.html'))));
-  } else if (path.href === new URL('./ulohy.json', self.registration.scope).href) {
-    event.respondWith((async () => {
-      const cache = await caches.open(cacheName);
-      try {
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
-        return response;
-      } catch {
-        return (await cache.match(request)) || Response.error();
-      }
-    })());
+    if (origin + pathname !== self.registration.scope && origin + pathname !== landing) return;
+    event.respondWith(fetch(request).catch(async () =>
+      (await (await caches.open(cacheName)).match(landing)) || Response.error()));
   } else if (assets.some(asset => new URL(asset, self.registration.scope).href === request.url)) {
-    event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(request)) || fetch(request)));
+    event.respondWith(fetch(request).catch(async () =>
+      (await (await caches.open(cacheName)).match(request)) || Response.error()));
   }
 });

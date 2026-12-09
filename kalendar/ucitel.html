@@ -31,25 +31,21 @@ button.secondary{background:#e3d5ff}fieldset{background:#f8f0ff;border-color:#80
 <div class="row"><button type="button" class="secondary" id="add">Přidat otázku</button><button id="save" type="submit">Uložit den do seznamu</button><button type="button" class="secondary" id="reset">Nový den</button></div>
 <p id="editStatus" role="status"></p>
 </form></section>
-<section id="list" hidden><div class="row"><h2>Úlohy v souboru</h2><button id="download">Stáhnout ulohy.json</button></div><p>Staženým souborem nahraď <strong>ulohy.json</strong> na GitHubu.</p><div id="days"></div></section>
+<section id="list" hidden><div class="row"><h2>Úlohy v souboru</h2><button id="download">Stáhnout ulohy.json</button></div><p>Staženým souborem nahraď <strong>kalendar/ulohy.json</strong> na GitHubu.</p><div id="days"></div></section>
 </main>
+<script src="../exercises.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const dateText = new Intl.DateTimeFormat('cs',{dateStyle:'long',timeZone:'UTC'});
 const fileLimit = 750 * 1024;
-let tasks = {}, editing = '', dirty = false, fileDirty = false;
+let tasks = {}, editing = '', dirty = false, fileDirty = false, editVersion = 0, loadRequest = 0;
+const originals = new WeakMap();
+function markDirty() { dirty = true; editVersion++; }
 function validDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '2026-11-01' || value > '2027-06-30') return false;
-  const time = Date.parse(value + 'T00:00:00Z');
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value;
+  return exerciseData.validDate(value) && value >= $('date').min && value <= $('date').max;
 }
 function validTasks(value) {
-  return value && typeof value === 'object' && !Array.isArray(value) &&
-    Object.entries(value).every(([date,day]) => validDate(date) && day && typeof day.title === 'string' &&
-      Array.isArray(day.questions) && day.questions.length && day.questions.every(q => q && typeof q.prompt === 'string' &&
-        (q.type === 'text' && Array.isArray(q.answers) && q.answers.length && q.answers.every(a => typeof a === 'string' || typeof a === 'number') ||
-         q.type === 'choice' && Array.isArray(q.options) && [3,4].includes(q.options.length) && q.options.every(o => typeof o === 'string') && Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.options.length) &&
-        (!q.image || typeof q.image === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(q.image))));
+  return exerciseData.validTasks(value) && Object.keys(value).every(validDate);
 }
 function allowReplace() {
   return !(dirty || fileDirty) || confirm('Nahradit rozpracované změny v editoru?');
@@ -65,33 +61,44 @@ function load(value) {
 }
 $('import').onchange = async () => {
   const file = $('import').files[0];
-  if (file && allowReplace()) {
-    try { load(JSON.parse(await file.text())); }
-    catch { $('status').textContent = 'Soubor se nepodařilo otevřít. Vyber platný ulohy.json.'; }
-  }
   $('import').value = '';
+  if (file && allowReplace()) {
+    await replaceTasks(async () => JSON.parse(await file.text()),
+      'Soubor se nepodařilo otevřít. Vyber platný ulohy.json.');
+  }
 };
+async function replaceTasks(read, errorMessage) {
+  const request = ++loadRequest, version = editVersion;
+  try {
+    const bank = await read();
+    if (request !== loadRequest) return;
+    if (version === editVersion) load(bank);
+    else $('status').textContent = 'Probíhající načítání bylo zrušeno, protože se úlohy mezitím změnily.';
+  } catch {
+    if (request === loadRequest) $('status').textContent = errorMessage;
+  }
+}
 $('fromWeb').onclick = async () => {
   if (!allowReplace()) return;
   if (location.protocol === 'file:') {
     $('status').textContent = 'Vyber ulohy.json ze staženého balíčku nebo ze svého repozitáře.';
     return;
   }
-  try {
+  await replaceTasks(async () => {
     const response = await fetch('./ulohy.json', {cache:'no-store'});
     if (!response.ok) throw new Error();
-    load(await response.json());
-  } catch { $('status').textContent = 'Úlohy se z webu nepodařilo načíst.'; }
+    return response.json();
+  }, 'Úlohy se z webu nepodařilo načíst.');
 };
 $('empty').onclick = () => { if (allowReplace()) load({}); };
 function showOpening() {
   const value = $('date').value;
   if (!validDate(value)) { $('opening').textContent = ''; return; }
-  const date = new Date(value + 'T00:00:00Z');
-  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() || 7));
+  const date = new Date(exerciseData.openingDate(value) + 'T00:00:00Z');
   $('opening').textContent = 'Žákům se otevře v neděli ' + dateText.format(date) + ' v 00:00.';
 }
 function showDay(date = '') {
+  editVersion++;
   editing = date;
   dirty = false;
   $('editStatus').textContent = '';
@@ -105,6 +112,7 @@ function showDay(date = '') {
 }
 function addQuestion(question = {}) {
   const block = document.createElement('fieldset');
+  originals.set(block,question);
   block.innerHTML = `
     <legend>Otázka</legend>
     <label>Zadání <textarea class="prompt" required></textarea></label>
@@ -125,7 +133,6 @@ function addQuestion(question = {}) {
   get('type').value = question.type === 'choice' ? 'choice' + question.options.length : 'text';
   get('answers').value = question.answers?.join('\n') ?? '';
   if (question.parts || question.grid) {
-    block.dataset.answerLayout = JSON.stringify({parts:question.parts,grid:question.grid,fractionLayout:question.fractionLayout});
     const help = document.createElement('p');
     help.className = 'muted';
     help.textContent = question.grid
@@ -156,6 +163,7 @@ function addQuestion(question = {}) {
     else get('preview').removeAttribute('src');
   }
   get('type').onchange = toggleType;
+  let pendingImage;
   get('imageFile').onchange = () => {
     const file = get('imageFile').files[0];
     if (!file) return;
@@ -165,27 +173,78 @@ function addQuestion(question = {}) {
       return;
     }
     const reader = new FileReader();
+    pendingImage = reader;
+    editVersion++;
     block.dataset.loading = 'true';
     reader.onload = () => {
+      if (pendingImage !== reader || !block.isConnected) return;
       showImage(reader.result);
       get('imageStatus').textContent = '';
-      dirty = true;
+      markDirty();
     };
-    reader.onerror = () => get('imageStatus').textContent = 'Obrázek se nepodařilo načíst.';
-    reader.onloadend = () => delete block.dataset.loading;
+    reader.onerror = () => {
+      if (pendingImage === reader) get('imageStatus').textContent = 'Obrázek se nepodařilo načíst.';
+    };
+    reader.onloadend = () => {
+      if (pendingImage === reader) delete block.dataset.loading;
+    };
     reader.readAsDataURL(file);
   };
-  get('removeImage').onclick = () => { showImage(''); dirty = true; };
+  get('removeImage').onclick = () => {
+    pendingImage = undefined;
+    delete block.dataset.loading;
+    showImage('');
+    markDirty();
+  };
   get('removeQuestion').onclick = () => {
-    if ($('questions').children.length > 1) { block.remove(); dirty = true; }
+    if ($('questions').children.length > 1) { block.remove(); markDirty(); }
   };
   toggleType();
   showImage(question.image ?? '');
   $('questions').append(block);
   return block;
 }
-$('form').oninput = () => { dirty = true; $('editStatus').textContent = ''; showOpening(); };
-$('add').onclick = () => { addQuestion().querySelector('.prompt').focus(); dirty = true; };
+function readQuestion(block) {
+  const original = originals.get(block);
+  const read = key => block.querySelector('.' + key).value;
+  const type = read('type');
+  const q = {...original, type:type === 'text' ? 'text' : 'choice'};
+  if (read('prompt') !== original.prompt) q.prompt = read('prompt').trim();
+  if (q.type === 'choice') {
+    const count = type === 'choice4' ? 4 : 3;
+    q.options = [...block.querySelectorAll('.option')].slice(0,count).map((input,i) =>
+      input.value === original.options?.[i] ? original.options[i] : input.value.trim());
+    q.correct = Number(read('correct'));
+    if (original.type === 'text') {
+      delete q.answers;
+      delete q.parts;
+      delete q.grid;
+      delete q.fractionLayout;
+    }
+    if (count !== original.options?.length) delete q.hotspots;
+  } else {
+    const answers = read('answers');
+    if (answers !== original.answers?.join('\n').replace(/\r\n?/g,'\n')) {
+      q.answers = answers.split(/\r?\n/).map(answer => answer.trim()).filter(Boolean);
+    }
+    if (original.type === 'choice') {
+      delete q.options;
+      delete q.correct;
+      delete q.hotspots;
+    }
+  }
+  if (block.dataset.image) {
+    q.image = block.dataset.image;
+    if (read('imageAlt') !== (original.imageAlt ?? '')) q.imageAlt = read('imageAlt').trim();
+  } else if (original.image) {
+    delete q.image;
+    delete q.imageAlt;
+    delete q.hotspots;
+  }
+  return q;
+}
+$('form').oninput = () => { markDirty(); $('editStatus').textContent = ''; showOpening(); };
+$('add').onclick = () => { addQuestion().querySelector('.prompt').focus(); markDirty(); };
 $('reset').onclick = () => { if (!dirty || confirm('Zahodit rozepsanou úlohu?')) showDay(); };
 $('form').onsubmit = event => {
   event.preventDefault();
@@ -200,30 +259,16 @@ $('form').onsubmit = event => {
     $('editStatus').textContent = 'Počkej na načtení obrázku.';
     return;
   }
-  const questions = blocks.map(block => {
-    const read = key => block.querySelector('.' + key).value.trim();
-    const type = read('type');
-    const q = {prompt:read('prompt'),type:type === 'text' ? 'text' : 'choice'};
-    if (q.type === 'choice') {
-      const count = type === 'choice4' ? 4 : 3;
-      q.options = [...block.querySelectorAll('.option')].slice(0,count).map(input => input.value.trim());
-      q.correct = Number(read('correct'));
-    } else {
-      q.answers = read('answers').split(/\r?\n/).map(answer => answer.trim()).filter(Boolean);
-      if (block.dataset.answerLayout) Object.assign(q,JSON.parse(block.dataset.answerLayout));
-    }
-    if (block.dataset.image) {
-      q.image = block.dataset.image;
-      q.imageAlt = read('imageAlt');
-    }
-    return q;
-  });
-  const title = $('title').value.trim();
-  if (!title || questions.some(q => !q.prompt || (q.type === 'choice' ? q.options.some(o => !o) : !q.answers.length))) {
-    $('editStatus').textContent = 'Vyplň název, zadání i odpovědi.';
+  const original = tasks[date];
+  const entry = {...original, title:$('title').value, questions:blocks.map(readQuestion)};
+  if (entry.title !== original?.title) entry.title = entry.title.trim();
+  const mode = $('quizMode').value;
+  if (!original || mode !== (original.mode === 'sequence' ? 'sequence' : 'all')) entry.mode = mode;
+  if (!validTasks({[date]:entry})) {
+    $('editStatus').textContent = 'Zkontroluj název, zadání, odpovědi a počet hodnot v jednotlivých polích.';
     return;
   }
-  tasks[date] = {...tasks[date],title,questions,mode:$('quizMode').value};
+  tasks[date] = entry;
   fileDirty = true;
   showDay(date);
   $('editStatus').textContent = 'Den je v seznamu. Až bude týden hotový, stáhni ulohy.json.';
